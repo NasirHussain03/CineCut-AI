@@ -1,0 +1,38 @@
+# CineCut AI - Git Ignore Configuration
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+
+# Python Virtual Environments & Caches
+__pycache__/
+*/__pycache__/
+*/*/__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+backend/.env
+
+# Local Media Storage & Database (keep directory structure with .gitkeep)
+backend/data/uploads/*
+backend/data/renders/*
+backend/data/audio/*
+backend/data/cinecut.db
+!backend/data/uploads/.gitkeep
+!backend/data/renders/.gitkeep
+!backend/data/audio/.gitkeep
+
+# System & OS Files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Unrelated Download Projects in workspace
+Portfolio/
+rea/
