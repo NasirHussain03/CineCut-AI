@@ -244,13 +244,35 @@ $$\text{Target Words} = \text{Target Minutes} \times 145$$
 
 ## 6. Voiceover & Audio-Visual Synchronization Pipeline
 
-### 1. Neural Voiceover Synthesis (`edge-tts`)
-Synthesizes speech asynchronously using Microsoft's free neural voice catalog:
-- `en-US-ChristopherNeural` (Authoritative Documentary Male)
-- `en-US-AriaNeural` (Clear / Engaging Female)
-- `en-US-GuyNeural` (Conversational Storyteller Male)
-- `en-US-JennyNeural` (Warm / Dynamic Female)
-- `en-GB-RyanNeural` (Cinematic British Male)
+### 1. Neural Voiceover Synthesis (`edge-tts`) with Live Preview
+Synthesizes speech asynchronously using Microsoft's free neural voice catalog across 3 specialized categories, with 1-click audio audition previews:
+
+#### 🎬 Deep Movie Recap Narrators (English Male):
+- `en-US-ChristopherNeural` — Christopher (US): Deep Authoritative Recapper (The classic Movie Recaps voice)
+- `en-US-EricNeural` — Eric (US): Deep Dramatic & Resonant (Horror, psychological thrillers)
+- `en-US-GuyNeural` — Guy (US): Conversational & Suspenseful Storyteller
+- `en-US-BrianNeural` — Brian (US): Mature & Gripping Storyteller
+- `en-US-RogerNeural` — Roger (US): Classic Hollywood Deep Baritone
+- `en-US-AndrewNeural` — Andrew (US): Warm & Polished Documentary Voice
+- `en-GB-RyanNeural` — Ryan (UK): Cinematic British Dramatic Voice
+- `en-GB-ThomasNeural` — Thomas (UK): Deep Aristocratic British Storyteller
+
+#### 🇮🇳 Hindi Movie Explanation Narrators (हिंदी - Male & Female):
+- `hi-IN-MadhurNeural` — Madhur (हिंदी Male): Deep & Energetic Hindi Movie Explainer (जैसे Movie Fliks / Bollywood Explainers)
+- `hi-IN-SwaraNeural` — Swara (हिंदी Female): Clear, Expressive & Melodic Hindi Storyteller
+- `en-IN-PrabhatNeural` — Prabhat (Indian English Male): Deep Dramatic Indian Explainer
+- `en-IN-NeerjaExpressiveNeural` — Neerja (Indian English Female): Dynamic & Engaging Indian Voice
+- `ur-PK-AsadNeural` — Asad (Hindustani / Urdu Male): Intense & Deep Dramatic Voice
+- `ur-PK-UzmaNeural` — Uzma (Hindustani / Urdu Female): Gentle & Descriptive Storyteller
+
+#### 🎭 Cinematic Female Narrators (English Female):
+- `en-US-AriaNeural` — Aria (US): Crisp, Confident & Engaging
+- `en-US-JennyNeural` — Jenny (US): Dynamic & Emotional Female Storyteller
+- `en-US-AvaNeural` — Ava (US): Contemporary & Natural Narrator
+- `en-US-EmmaNeural` — Emma (US): Smooth, Subtle & Noir Dramatic Voice
+- `en-GB-SoniaNeural` — Sonia (UK): Sophisticated British Female Narrator
+
+> **Live Voice Audition:** Every voice features a 1-click **Preview** button in both the Ingestion Wizard and Render Dashboard (`GET /api/voices/{id}/preview`), caching high-fidelity 2–4s audio samples so creators can audition voices before final assembly.
 
 Duration is measured via `ffprobe` down to the millisecond:
 ```python

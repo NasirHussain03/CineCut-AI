@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Video, FileText, Upload, Sparkles, Volume2, ArrowRight, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { uploadMedia, triggerAnalysis, pollJob } from '../api/client';
+import VoiceSelector from './VoiceSelector';
 
 export default function IngestionWizard({
   project,
@@ -238,30 +239,28 @@ export default function IngestionWizard({
         )}
 
         {/* Voiceover & Audio Configuration */}
-        <div className="bg-studio-900 border border-studio-border rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* TTS Voice Selection */}
+        <div className="bg-studio-900 border border-studio-border rounded-2xl p-6 space-y-6">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 flex items-center gap-1.5">
-              <Volume2 className="w-4 h-4 text-amber-400" />
-              <span>Neural Voiceover Engine</span>
-            </label>
-            <select
-              value={selectedVoice}
-              onChange={(e) => setSelectedVoice(e.target.value)}
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <Volume2 className="w-4 h-4 text-amber-400" />
+                <span>Neural Voiceover Engine & Live Preview</span>
+              </label>
+              <span className="text-[11px] text-amber-400 font-mono">
+                Click "Preview" to audition any voice before rendering
+              </span>
+            </div>
+            <VoiceSelector
+              voices={voices}
+              selectedVoice={selectedVoice}
+              onSelectVoice={setSelectedVoice}
               disabled={isProcessing}
-              className="w-full bg-studio-950 border border-studio-border rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-400"
-            >
-              {voices?.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           {/* Audio Ducking & Subtitles Toggles */}
-          <div className="space-y-3 pt-1">
-            <label className="flex items-center gap-3 cursor-pointer">
+          <div className="pt-3 border-t border-studio-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-studio-950/60 border border-studio-border/60 hover:border-amber-400/40 transition-all">
               <input
                 type="checkbox"
                 checked={burnSubtitles}
@@ -269,12 +268,17 @@ export default function IngestionWizard({
                 disabled={isProcessing}
                 className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-studio-950 border-studio-border"
               />
-              <span className="text-xs font-semibold text-slate-300">
-                Burn Stylized YouTube-Style Subtitles (Yellow/Bold)
-              </span>
+              <div>
+                <span className="text-xs font-semibold text-slate-200 block">
+                  Burn Stylized YouTube Subtitles
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Yellow bold typography with black outline
+                </span>
+              </div>
             </label>
 
-            <label className="flex items-center gap-3 cursor-pointer">
+            <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-studio-950/60 border border-studio-border/60 hover:border-amber-400/40 transition-all">
               <input
                 type="checkbox"
                 checked={duckAudio}
@@ -282,9 +286,14 @@ export default function IngestionWizard({
                 disabled={isProcessing}
                 className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-studio-950 border-studio-border"
               />
-              <span className="text-xs font-semibold text-slate-300">
-                Duck Original Movie Audio (-28dB ambient bed)
-              </span>
+              <div>
+                <span className="text-xs font-semibold text-slate-200 block">
+                  Duck Original Movie Audio
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Attenuate background to -28dB ambient bed
+                </span>
+              </div>
             </label>
           </div>
         </div>

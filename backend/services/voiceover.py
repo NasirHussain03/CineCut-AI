@@ -4,10 +4,34 @@ import subprocess
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import edge_tts
-from config import AUDIO_DIR, DEFAULT_TTS_VOICE
+from config import AUDIO_DIR, PREVIEWS_DIR, DEFAULT_TTS_VOICE, AVAILABLE_VOICES
 from services.ingestion import get_media_duration
 
 logger = logging.getLogger("cinecut.voiceover")
+
+async def get_or_create_voice_preview(voice_id: str) -> Path:
+    """
+    Generate or retrieve a cached 2-4s audio preview for a specific neural voice.
+    """
+    PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
+    out_file = PREVIEWS_DIR / f"{voice_id}.mp3"
+    if out_file.exists() and out_file.stat().st_size > 1000:
+        return out_file
+
+    matched_voice = next((v for v in AVAILABLE_VOICES if v["id"] == voice_id), None)
+    if matched_voice and matched_voice.get("sample_text"):
+        sample_text = matched_voice["sample_text"]
+    elif "hi-IN" in voice_id:
+        sample_text = "यह कहानी शुरू होती है एक गहरे रहस्य से, जिसने पूरी दुनिया को हिला कर रख दिया।"
+    elif "ur-PK" in voice_id:
+        sample_text = "और फिर शुरू होता है एक ऐसा ख़तरनाक खेल, जहां हर क़दम पर एक नया मोड़ था।"
+    elif "en-IN" in voice_id:
+        sample_text = "At this point in the movie, the stakes reach an all-time high, leaving our heroes no way out."
+    else:
+        sample_text = "Welcome back. Today we're diving into a mind-bending mystery where nothing is what it seems."
+
+    await synthesize_single_beat_audio(sample_text, out_file, voice=voice_id)
+    return out_file
 
 async def synthesize_single_beat_audio(
     text: str,

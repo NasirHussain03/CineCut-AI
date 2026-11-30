@@ -96,3 +96,8 @@ class VoiceInfo(BaseModel):
     id: str
     name: str
     gender: str
+    language: str = "English"
+    category: str = "Deep English Narrators"
+    description: str = ""
+    sample_text: str = ""
+    preview_url: str = ""

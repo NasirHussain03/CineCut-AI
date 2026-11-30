@@ -2,18 +2,45 @@ import uuid
 import logging
 from datetime import datetime
 from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import FileResponse
 from typing import List, Dict, Any
 from database import get_db, row_to_dict, rows_to_dicts
 from schemas import ProjectCreateRequest, ProjectResponse, JobStatusResponse, VoiceInfo
 from config import AVAILABLE_VOICES, UPLOADS_DIR, RENDERS_DIR, AUDIO_DIR
+from services.voiceover import get_or_create_voice_preview
 
 logger = logging.getLogger("cinecut.router.projects")
 router = APIRouter(prefix="/api", tags=["Projects"])
 
 @router.get("/voices", response_model=List[VoiceInfo])
 def list_voices():
-    """List available neural TTS voices"""
-    return AVAILABLE_VOICES
+    """List available neural TTS voices enriched with preview links"""
+    enriched = []
+    for v in AVAILABLE_VOICES:
+        item = dict(v)
+        item["preview_url"] = f"/api/voices/{v['id']}/preview"
+        enriched.append(item)
+    return enriched
+
+@router.get("/voices/{voice_id}/preview")
+async def get_voice_preview(voice_id: str):
+    """Serve or generate a short 2-4s audio preview for the requested neural voice"""
+    matched = next((v for v in AVAILABLE_VOICES if v["id"] == voice_id), None)
+    if not matched:
+        raise HTTPException(status_code=404, detail="Voice ID not recognized")
+        
+    try:
+        preview_path = await get_or_create_voice_preview(voice_id)
+        if not preview_path.exists():
+            raise HTTPException(status_code=500, detail="Failed to synthesize voice preview")
+        return FileResponse(
+            path=preview_path,
+            media_type="audio/mpeg",
+            filename=f"preview_{voice_id}.mp3"
+        )
+    except Exception as e:
+        logger.exception("Error serving voice preview for %s: %s", voice_id, e)
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/projects", response_model=List[ProjectResponse])
 def list_projects():
